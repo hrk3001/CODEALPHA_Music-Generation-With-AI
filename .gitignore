@@ -1,0 +1,12 @@
+# Virtual environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated dataset & heavy binary artifacts (reproducible via main.py)
+data/midi/*.mid
+data/midi/*.midi
+artifacts/*.keras
+artifacts/*.npz
+outputs/*.wav
