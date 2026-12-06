@@ -17,12 +17,13 @@ class PipelineConfig:
 
     # Data collection (music21 built-in corpus)
     corpus_composer: str = "bach"
-    max_corpus_files: int = 80
+    max_corpus_files: int = 250
 
     # Preprocessing & representation
     sequence_length: int = 50
     include_duration: bool = True
     include_rests: bool = True
+    transpose_to_c: bool = True
     duration_step: float = 0.25  # Quantize durations to 16th-note multiples
     default_offset_step: float = 0.5
     validation_split: float = 0.15
@@ -37,9 +38,13 @@ class PipelineConfig:
     # Training
     optimizer: str = "adam"  # "adam" or "rmsprop"
     learning_rate: float = 1e-3
+    clipnorm: float = 1.0
     batch_size: int = 64
     epochs: int = 100
     early_stopping_patience: int = 10
+    lr_reduce_patience: int = 3
+    lr_reduce_factor: float = 0.5
+    min_learning_rate: float = 1e-5
     random_seed: int = 42
 
     # Generation & export

@@ -27,6 +27,7 @@ def build_config(args: argparse.Namespace) -> PipelineConfig:
         sequence_length=args.seq_len,
         include_duration=not args.no_duration,
         include_rests=not args.no_rests,
+        transpose_to_c=not args.no_transpose,
         use_embedding=not args.no_embedding,
         embedding_dim=args.embedding_dim,
         lstm_units=args.lstm_units,
@@ -34,6 +35,7 @@ def build_config(args: argparse.Namespace) -> PipelineConfig:
         dropout_rate=args.dropout,
         optimizer=args.optimizer,
         learning_rate=args.lr,
+        clipnorm=args.clipnorm,
         batch_size=args.batch_size,
         epochs=args.epochs,
         early_stopping_patience=args.patience,
@@ -55,10 +57,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--artifacts-dir", type=Path, default=Path("artifacts"))
     parser.add_argument("--outputs-dir", type=Path, default=Path("outputs"))
     parser.add_argument("--composer", default="bach", help="music21 corpus composer")
-    parser.add_argument("--max-files", type=int, default=80, help="Max corpus MIDI files")
+    parser.add_argument("--max-files", type=int, default=250, help="Max corpus MIDI files")
     parser.add_argument("--seq-len", type=int, default=50, help="Input window length (50-100)")
     parser.add_argument("--no-duration", action="store_true", help="Exclude note durations from tokens")
     parser.add_argument("--no-rests", action="store_true", help="Exclude rest tokens")
+    parser.add_argument("--no-transpose", action="store_true", help="Disable key transposition to C major / A minor")
     parser.add_argument("--no-embedding", action="store_true", help="Use raw normalized (L, 1) input instead of Embedding")
     parser.add_argument("--embedding-dim", type=int, default=128)
     parser.add_argument("--lstm-units", type=parse_lstm_units, default=(256, 512, 256))
@@ -66,6 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dropout", type=float, default=0.3)
     parser.add_argument("--optimizer", choices=["adam", "rmsprop"], default="adam")
     parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--clipnorm", type=float, default=1.0, help="Gradient norm clipping")
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--patience", type=int, default=10, help="EarlyStopping patience")
