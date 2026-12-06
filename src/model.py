@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from tensorflow.keras import Input, Sequential
 from tensorflow.keras.layers import Dense, Dropout, Embedding, LSTM
+from tensorflow.keras.losses import CategoricalCrossentropy
 from tensorflow.keras.optimizers import Adam, RMSprop
 
 
@@ -17,6 +18,8 @@ def build_lstm_model(
     dropout_rate: float = 0.3,
     optimizer_name: str = "adam",
     learning_rate: float = 1e-3,
+    clipnorm: float | None = 1.0,
+    label_smoothing: float = 0.05,
 ) -> Sequential:
     """Build and compile the 3-layer LSTM architecture.
 
@@ -49,15 +52,19 @@ def build_lstm_model(
     model = Sequential(layers)
 
     opt_key = optimizer_name.lower()
+    opt_kwargs = {"learning_rate": learning_rate}
+    if clipnorm is not None and clipnorm > 0:
+        opt_kwargs["clipnorm"] = clipnorm
+
     if opt_key == "adam":
-        optimizer = Adam(learning_rate=learning_rate)
+        optimizer = Adam(**opt_kwargs)
     elif opt_key == "rmsprop":
-        optimizer = RMSprop(learning_rate=learning_rate)
+        optimizer = RMSprop(**opt_kwargs)
     else:
         raise ValueError(f"Unsupported optimizer '{optimizer_name}'. Choose 'adam' or 'rmsprop'.")
 
     model.compile(
-        loss="categorical_crossentropy",
+        loss=CategoricalCrossentropy(label_smoothing=label_smoothing),
         optimizer=optimizer,
         metrics=["accuracy"],
     )

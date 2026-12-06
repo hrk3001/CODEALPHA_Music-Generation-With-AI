@@ -9,7 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
+from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint, ReduceLROnPlateau
 
 from src.config import PipelineConfig
 from src.model import build_lstm_model
@@ -80,6 +80,7 @@ def train_model(cfg: PipelineConfig, reprocess: bool = False) -> dict[str, list[
         dropout_rate=cfg.dropout_rate,
         optimizer_name=cfg.optimizer,
         learning_rate=cfg.learning_rate,
+        clipnorm=cfg.clipnorm,
     )
     model.summary()
 
@@ -88,6 +89,13 @@ def train_model(cfg: PipelineConfig, reprocess: bool = False) -> dict[str, list[
             filepath=str(cfg.checkpoint_path),
             monitor="val_loss",
             save_best_only=True,
+            verbose=1,
+        ),
+        ReduceLROnPlateau(
+            monitor="val_loss",
+            factor=cfg.lr_reduce_factor,
+            patience=cfg.lr_reduce_patience,
+            min_lr=cfg.min_learning_rate,
             verbose=1,
         ),
         EarlyStopping(
