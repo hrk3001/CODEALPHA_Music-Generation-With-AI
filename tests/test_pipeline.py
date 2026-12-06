@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from music21 import chord, converter, note
+from music21 import chord, converter, note, stream
 
 from src.generate import (
     export_midi_to_wav,
@@ -20,6 +20,7 @@ from src.preprocess import (
     element_to_token,
     parse_midi_files,
     quantize_duration,
+    transpose_score_to_canonical_key,
 )
 from src.train import plot_loss_curves
 
@@ -137,3 +138,15 @@ def test_plot_loss_curves(tmp_path: Path) -> None:
     }
     plot_loss_curves(history, plot_path)
     assert plot_path.exists() and plot_path.stat().st_size > 1000
+
+
+def test_transpose_score_to_canonical_key() -> None:
+    # Unambiguous G major tonic-triad progression -> should transpose to C major
+    g_major = stream.Stream(
+        [note.Note(p, quarterLength=1.0) for p in ["G4", "B4", "D5", "G4", "C5", "D5", "F#5", "G5", "G4"]]
+    )
+    transposed = transpose_score_to_canonical_key(g_major)
+    detected = transposed.analyze("key")
+    assert detected.tonic.name == "C"
+    assert detected.mode == "major"
+
